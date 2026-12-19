@@ -1,0 +1,157 @@
+import tkinter as tk
+from tkinter import ttk
+from tkinter import messagebox
+
+from course import Course
+from planner import TimetablePlanner
+
+
+class TimetableGUI:
+    def __init__(self, root):
+        self.root = root
+        self.planner = TimetablePlanner()
+
+        self.root.title("Course Timetable Planner")
+        self.root.geometry("1000x650")
+        self.root.minsize(800, 500)
+        self.root.configure(bg="#F4F6F9")
+
+        title = tk.Label(
+            self.root,
+            text="Course Timetable Planner",
+            font=("Segoe UI", 24, "bold"),
+            bg="#F4F6F9",
+            fg="#24364B"
+        )
+        title.pack(pady=(25, 5))
+
+        subtitle = tk.Label(
+            self.root,
+            text="Organize your courses and plan your week.",
+            font=("Segoe UI", 12),
+            bg="#F4F6F9",
+            fg="#64748B"
+        )
+        subtitle.pack(pady=(0, 20))
+
+        form = ttk.LabelFrame(
+            self.root,
+            text="Add a New Course",
+            padding=20
+        )
+        form.pack(fill="x", padx=30, pady=10)
+
+        ttk.Label(form, text="Course Name:").grid(
+            row=0, column=0, padx=10, pady=10, sticky="w"
+        )
+        self.name_entry = ttk.Entry(form, width=30)
+        self.name_entry.grid(row=0, column=1, padx=10)
+
+        ttk.Label(form, text="Course Code:").grid(
+            row=0, column=2, padx=10, pady=10, sticky="w"
+        )
+        self.code_entry = ttk.Entry(form, width=20)
+        self.code_entry.grid(row=0, column=3, padx=10)
+
+        ttk.Label(form, text="Day:").grid(
+            row=1, column=0, padx=10, pady=10, sticky="w"
+        )
+
+        self.day_entry = ttk.Combobox(
+            form,
+            values=[
+                "Monday", "Tuesday", "Wednesday",
+                "Thursday", "Friday", "Saturday", "Sunday"
+            ],
+            state="readonly",
+            width=27
+        )
+        self.day_entry.grid(row=1, column=1, padx=10)
+        self.day_entry.set("Monday")
+
+        ttk.Label(form, text="Start Time:").grid(
+            row=2, column=0, padx=10, pady=10, sticky="w"
+        )
+        self.start_entry = ttk.Entry(form, width=30)
+        self.start_entry.grid(row=2, column=1, padx=10)
+
+        ttk.Label(form, text="End Time:").grid(
+            row=2, column=2, padx=10, pady=10, sticky="w"
+        )
+        self.end_entry = ttk.Entry(form, width=20)
+        self.end_entry.grid(row=2, column=3, padx=10)
+
+        self.add_button = ttk.Button(
+            form,
+            text="Add Course",
+            command=self.add_course
+        )
+        self.add_button.grid(
+            row=3, column=0, columnspan=4, pady=15
+        )
+
+        table_frame = ttk.LabelFrame(
+            self.root,
+            text="Weekly Course Timetable",
+            padding=15
+        )
+        table_frame.pack(
+            fill="both", expand=True, padx=30, pady=15
+        )
+
+        columns = ("day", "code", "name", "start", "end")
+
+        self.course_table = ttk.Treeview(
+            table_frame,
+            columns=columns,
+            show="headings"
+        )
+
+        self.course_table.heading("day", text="Day")
+        self.course_table.heading("code", text="Course Code")
+        self.course_table.heading("name", text="Course Name")
+        self.course_table.heading("start", text="Start Time")
+        self.course_table.heading("end", text="End Time")
+
+        self.course_table.column("day", width=100)
+        self.course_table.column("code", width=100)
+        self.course_table.column("name", width=250)
+        self.course_table.column("start", width=90)
+        self.course_table.column("end", width=90)
+
+        self.course_table.pack(fill="both", expand=True)
+
+    def add_course(self):
+        name = self.name_entry.get()
+        code = self.code_entry.get()
+        day = self.day_entry.get()
+        start_time = self.start_entry.get()
+        end_time = self.end_entry.get()
+
+        try:
+            course = Course(name, code, day, start_time, end_time)
+
+            if self.planner.add_course(course):
+                messagebox.showinfo(
+                    "Success",
+                    "Course added successfully!"
+                )
+
+                self.name_entry.delete(0, tk.END)
+                self.code_entry.delete(0, tk.END)
+                self.start_entry.delete(0, tk.END)
+                self.end_entry.delete(0, tk.END)
+
+            else:
+                messagebox.showwarning(
+                    "Schedule Conflict",
+                    "This course overlaps with an existing course."
+                )
+
+        except ValueError as error:
+            messagebox.showerror("Invalid Input", str(error))
+
+if __name__ == "__main__":
+    root = tk.Tk()
+    app = TimetableGUI(root)
+    root.mainloop()
