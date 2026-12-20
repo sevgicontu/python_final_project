@@ -132,6 +132,8 @@ class TimetableGUI:
             course = Course(name, code, day, start_time, end_time)
 
             if self.planner.add_course(course):
+                self.refresh_timetable()
+
                 messagebox.showinfo(
                     "Success",
                     "Course added successfully!"
@@ -150,6 +152,26 @@ class TimetableGUI:
 
         except ValueError as error:
             messagebox.showerror("Invalid Input", str(error))
+
+    def refresh_timetable(self):
+        for item in self.course_table.get_children():
+            self.course_table.delete(item)
+
+        timetable = self.planner.generate_timetable()
+
+        for day, courses in timetable.items():
+            for course in courses:
+                self.course_table.insert(
+                    "", "end",
+                    values=(
+                        day,
+                        course.code,
+                        course.name,
+                        course.start_time,
+                        course.end_time
+                    )
+                )
+
 
 if __name__ == "__main__":
     root = tk.Tk()
