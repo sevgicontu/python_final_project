@@ -125,7 +125,12 @@ class TimetableGUI:
             command=self.delete_course
         )
         self.delete_button.pack(side="bottom", pady=10)
-
+        self.edit_button = ttk.Button(
+            table_frame,
+            text="Edit Course",
+            command=self.edit_course
+        )
+        self.edit_button.pack(side="bottom", pady=5)
         self.course_table.pack(fill="both", expand=True)
 
     def add_course(self):
@@ -209,6 +214,108 @@ class TimetableGUI:
 
                 return
 
+    def edit_course(self):
+        selected = self.course_table.selection()
+
+        if len(selected) != 1:
+            messagebox.showwarning(
+                "Selection Required",
+                "Please select one course to edit."
+            )
+            return
+
+        day = self.course_table.set(selected[0], "day")
+        start = self.course_table.set(selected[0], "start")
+
+        old_course = next(
+            (course for course in self.planner.courses
+             if course.day == day and course.start_time == start),
+            None
+        )
+
+        if old_course is None:
+            return
+
+        edit_window = tk.Toplevel(self.root)
+        edit_window.title("Edit Course")
+        edit_window.geometry("400x320")
+        edit_window.transient(self.root)
+        edit_window.grab_set()
+
+        fields = [
+            ("Course Name", old_course.name),
+            ("Course Code", old_course.code),
+            ("Day", old_course.day),
+            ("Start Time", old_course.start_time),
+            ("End Time", old_course.end_time)
+        ]
+
+        entries = {}
+
+        for i, (label, value) in enumerate(fields):
+            ttk.Label(edit_window, text=label).grid(
+                row=i, column=0, padx=15, pady=10
+            )
+
+            if label == "Day":
+                entry = ttk.Combobox(
+                    edit_window,
+                    values=[
+                        "Monday", "Tuesday", "Wednesday",
+                        "Thursday", "Friday", "Saturday", "Sunday"
+                    ],
+                    state="readonly"
+                )
+                entry.set(value)
+            else:
+                entry = ttk.Entry(edit_window)
+                entry.insert(0, value)
+
+            entry.grid(row=i, column=1, padx=10)
+            entries[label] = entry
+
+        def save_changes():
+            try:
+                new_course = Course(
+                    entries["Course Name"].get(),
+                    entries["Course Code"].get(),
+                    entries["Day"].get(),
+                    entries["Start Time"].get(),
+                    entries["End Time"].get()
+                )
+
+                if self.planner.edit_course(old_course, new_course):
+                    self.refresh_timetable()
+                    edit_window.destroy()
+                    messagebox.showinfo(
+                        "Success",
+                        "Course updated successfully!"
+                    )
+                else:
+                    messagebox.showwarning(
+                        "Schedule Conflict",
+                        "This course overlaps with an existing course.",
+                        parent=edit_window
+                    )
+
+            except ValueError as error:
+                messagebox.showerror(
+                    "Invalid Input",
+                    str(error),
+                    parent=edit_window
+                )
+
+        ttk.Button(
+            edit_window,
+            text="Save Changes",
+            command=save_changes
+        ).grid(row=5, column=0, padx=10, pady=15)
+
+        ttk.Button(
+            edit_window,
+            text="Cancel",
+            command=edit_window.destroy
+        ).grid(row=5, column=1, padx=10, pady=15)
 if __name__ == "__main__":
     root = tk.Tk()
     app = TimetableGUI(root)

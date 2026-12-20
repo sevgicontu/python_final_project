@@ -66,3 +66,21 @@ class TimetablePlanner:
             return True
 
         return False
+        
+    def edit_course(self, old_course, new_course):
+        if old_course not in self.courses:
+            return False
+
+        for course in self.courses:
+            if course is old_course:
+                continue
+
+            if course.day == new_course.day:
+                if (new_course.start_time < course.end_time
+                        and new_course.end_time > course.start_time):
+                    return False
+
+        index = self.courses.index(old_course)
+        self.courses[index] = new_course
+
+        return True
