@@ -119,6 +119,13 @@ class TimetableGUI:
         self.course_table.column("start", width=90)
         self.course_table.column("end", width=90)
 
+        self.delete_button = ttk.Button(
+            table_frame,
+            text="Delete Course",
+            command=self.delete_course
+        )
+        self.delete_button.pack(side="bottom", pady=10)
+
         self.course_table.pack(fill="both", expand=True)
 
     def add_course(self):
@@ -171,7 +178,36 @@ class TimetableGUI:
                         course.end_time
                     )
                 )
+    
+    def delete_course(self):
+        selected = self.course_table.selection()
 
+        if len(selected) != 1:
+            messagebox.showwarning(
+                "Selection Required",
+                "Please select one course to delete."
+            )
+            return
+
+        day = self.course_table.set(selected[0], "day")
+        start = self.course_table.set(selected[0], "start")
+
+        for course in self.planner.courses:
+            if course.day == day and course.start_time == start:
+                confirm = messagebox.askyesno(
+                    "Confirm Deletion",
+                    f"Are you sure you want to delete {course.name}?"
+                )
+
+                if confirm:
+                    if self.planner.delete_course(course):
+                        self.refresh_timetable()
+                        messagebox.showinfo(
+                            "Success",
+                            "Course deleted successfully!"
+                        )
+
+                return
 
 if __name__ == "__main__":
     root = tk.Tk()

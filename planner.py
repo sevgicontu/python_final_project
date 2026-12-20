@@ -60,3 +60,9 @@ class TimetablePlanner:
                         f"{course.start_time} - {course.end_time} | "
                         f"{course.code} - {course.name}"
                     )                
+    def delete_course(self, course):
+        if course in self.courses:
+            self.courses.remove(course)
+            return True
+
+        return False
