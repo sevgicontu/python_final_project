@@ -1,9 +1,11 @@
 import tkinter as tk
 from tkinter import ttk
 from tkinter import messagebox
+from tkinter import filedialog
 
 from course import Course
 from planner import TimetablePlanner
+from analytics import DAYS, filter_courses, find_free_slots, time_to_minutes
 
 
 class TimetableGUI:
@@ -99,6 +101,39 @@ class TimetableGUI:
             fill="both", expand=True, padx=30, pady=15
         )
 
+        filter_frame = ttk.Frame(table_frame)
+        filter_frame.pack(fill="x", pady=(0, 10))
+
+        self.filter_day = tk.StringVar(value="All")
+        self.search_query = tk.StringVar()
+
+        ttk.Label(filter_frame, text="Day:").pack(side="left")
+
+        ttk.Combobox(
+            filter_frame,
+            textvariable=self.filter_day,
+            values=("All",) + DAYS,
+            state="readonly",
+            width=12
+        ).pack(side="left", padx=5)
+
+        ttk.Label(
+            filter_frame,
+            text="Search:"
+        ).pack(side="left", padx=(10, 0))
+
+        ttk.Entry(
+            filter_frame,
+            textvariable=self.search_query,
+            width=22
+        ).pack(side="left", padx=5)
+
+        ttk.Button(
+            filter_frame,
+            text="Clear Filters",
+            command=self.clear_filters
+        ).pack(side="left", padx=5)
+
         columns = ("day", "code", "name", "start", "end")
 
         self.course_table = ttk.Treeview(
@@ -119,19 +154,47 @@ class TimetableGUI:
         self.course_table.column("start", width=90)
         self.course_table.column("end", width=90)
 
+        action_frame = ttk.Frame(table_frame)
+        action_frame.pack(side="bottom", fill="x", pady=(10, 0))
+
         self.delete_button = ttk.Button(
-            table_frame,
+            action_frame,
             text="Delete Course",
             command=self.delete_course
         )
-        self.delete_button.pack(side="bottom", pady=10)
+        self.delete_button.pack(side="left", padx=5)
+
         self.edit_button = ttk.Button(
-            table_frame,
+            action_frame,
             text="Edit Course",
             command=self.edit_course
         )
-        self.edit_button.pack(side="bottom", pady=5)
+        self.edit_button.pack(side="left", padx=5)
+
+        self.save_button = ttk.Button(
+            action_frame,
+            text="Save Timetable",
+            command=self.save_timetable
+        )
+        self.save_button.pack(side="left", padx=5)
+
+        self.load_button = ttk.Button(
+            action_frame,
+            text="Load Timetable",
+            command=self.load_timetable
+        )
+        self.load_button.pack(side="left", padx=5)
+
+        ttk.Button(
+            action_frame,
+            text="Free Time",
+            command=self.show_free_time
+        ).pack(side="left", padx=5)
+
         self.course_table.pack(fill="both", expand=True)
+
+        self.filter_day.trace_add("write", self.on_filter_change)
+        self.search_query.trace_add("write", self.on_filter_change)
 
     def add_course(self):
         name = self.name_entry.get()
@@ -172,7 +235,11 @@ class TimetableGUI:
         timetable = self.planner.generate_timetable()
 
         for day, courses in timetable.items():
-            for course in courses:
+            for course in filter_courses(
+                courses,
+                self.filter_day.get(),
+                self.search_query.get()
+            ):
                 self.course_table.insert(
                     "", "end",
                     values=(
@@ -183,7 +250,7 @@ class TimetableGUI:
                         course.end_time
                     )
                 )
-    
+
     def delete_course(self):
         selected = self.course_table.selection()
 
@@ -316,6 +383,184 @@ class TimetableGUI:
             text="Cancel",
             command=edit_window.destroy
         ).grid(row=5, column=1, padx=10, pady=15)
+
+    def save_timetable(self):
+        filename = filedialog.asksaveasfilename(
+            title="Save Timetable",
+            defaultextension=".json",
+            filetypes=[("JSON Files", "*.json")],
+            initialfile="timetable.json"
+        )
+
+        if not filename:
+            return
+
+        try:
+            self.planner.save_courses(filename)
+
+            messagebox.showinfo(
+                "Success",
+                "Timetable saved successfully!"
+            )
+
+        except (OSError, ValueError) as error:
+            messagebox.showerror(
+                "Save Error",
+                str(error)
+            )
+
+    def load_timetable(self):
+        filename = filedialog.askopenfilename(
+            title="Load Timetable",
+            filetypes=[("JSON Files", "*.json")]
+        )
+
+        if not filename:
+            return
+
+        if self.planner.courses:
+            confirm = messagebox.askyesno(
+                "Confirm Load",
+                "Loading will replace the current timetable. "
+                "Unsaved changes may be lost. Continue?"
+            )
+
+            if not confirm:
+                return
+
+        try:
+            self.planner.load_courses(filename)
+
+        except (OSError, ValueError) as error:
+            messagebox.showerror("Load Error", str(error))
+            return
+
+        self.refresh_timetable()
+
+        messagebox.showinfo(
+            "Success",
+            "Timetable loaded successfully!"
+        )
+
+    def on_filter_change(self, *args):
+        self.refresh_timetable()
+
+    def clear_filters(self):
+        self.filter_day.set("All")
+        self.search_query.set("")
+
+    def show_free_time(self):
+        window = tk.Toplevel(self.root)
+        window.title("Free Time Analysis")
+        window.geometry("420x360")
+        window.transient(self.root)
+        window.grab_set()
+
+        form = ttk.Frame(window, padding=15)
+        form.pack(fill="x")
+
+        selected_day = self.filter_day.get()
+
+        day = tk.StringVar(value=(
+            self.day_entry.get()
+            if selected_day == "All"
+            else selected_day
+        ))
+
+        start = tk.StringVar(value="08:00")
+        end = tk.StringVar(value="18:00")
+
+        ttk.Label(
+            form,
+            text="Day:"
+        ).grid(row=0, column=0, sticky="w")
+
+        ttk.Combobox(
+            form,
+            textvariable=day,
+            values=DAYS,
+            state="readonly"
+        ).grid(row=0, column=1, padx=10, pady=5)
+
+        ttk.Label(
+            form,
+            text="Start Time:"
+        ).grid(row=1, column=0, sticky="w")
+
+        ttk.Entry(
+            form,
+            textvariable=start
+        ).grid(row=1, column=1, pady=5)
+
+        ttk.Label(
+            form,
+            text="End Time:"
+        ).grid(row=2, column=0, sticky="w")
+
+        ttk.Entry(
+            form,
+            textvariable=end
+        ).grid(row=2, column=1, pady=5)
+
+        result = tk.StringVar()
+        output = tk.Listbox(window, height=7)
+
+        def calculate():
+            output.delete(0, tk.END)
+            result.set("")
+
+            try:
+                slots = find_free_slots(
+                    self.planner.courses,
+                    day.get(),
+                    start.get(),
+                    end.get()
+                )
+
+            except ValueError as error:
+                messagebox.showerror(
+                    "Invalid Input",
+                    str(error),
+                    parent=window
+                )
+                return
+
+            total = sum(
+                time_to_minutes(b) - time_to_minutes(a)
+                for a, b in slots
+            )
+
+            for a, b in slots:
+                output.insert(tk.END, f"{a} - {b}")
+
+            if not slots:
+                output.insert(tk.END, "No free time available.")
+
+            result.set(
+                f"Total free time: {total // 60} h {total % 60} min"
+            )
+
+        ttk.Button(
+            form,
+            text="Calculate",
+            command=calculate
+        ).grid(row=3, column=0, columnspan=2, pady=10)
+
+        ttk.Label(
+            window,
+            textvariable=result
+        ).pack(pady=5)
+
+        output.pack(
+            fill="both",
+            expand=True,
+            padx=15,
+            pady=(0, 15)
+        )
+
+        calculate()
+
+
 if __name__ == "__main__":
     root = tk.Tk()
     app = TimetableGUI(root)
