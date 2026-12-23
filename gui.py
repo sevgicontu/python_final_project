@@ -4,6 +4,7 @@ from tkinter import messagebox
 from tkinter import filedialog
 
 from course import Course
+from garden import GardenView
 from planner import TimetablePlanner
 from analytics import DAYS, filter_courses, find_free_slots, time_to_minutes
 
@@ -25,7 +26,7 @@ class TimetableGUI:
             bg="#F4F6F9",
             fg="#24364B"
         )
-        title.pack(pady=(25, 5))
+        title.pack(pady=(10, 2))
 
         subtitle = tk.Label(
             self.root,
@@ -34,29 +35,31 @@ class TimetableGUI:
             bg="#F4F6F9",
             fg="#64748B"
         )
-        subtitle.pack(pady=(0, 20))
+        subtitle.pack(pady=(0, 5))
 
         form = ttk.LabelFrame(
             self.root,
             text="Add a New Course",
-            padding=20
+            padding=10
         )
-        form.pack(fill="x", padx=30, pady=10)
+        form.pack(fill="x", padx=20, pady=5)
+        form.columnconfigure(1, weight=3)
+        form.columnconfigure(3, weight=2)
 
         ttk.Label(form, text="Course Name:").grid(
-            row=0, column=0, padx=10, pady=10, sticky="w"
+            row=0, column=0, padx=8, pady=5, sticky="w"
         )
         self.name_entry = ttk.Entry(form, width=30)
-        self.name_entry.grid(row=0, column=1, padx=10)
+        self.name_entry.grid(row=0, column=1, padx=8, sticky="ew")
 
         ttk.Label(form, text="Course Code:").grid(
-            row=0, column=2, padx=10, pady=10, sticky="w"
+            row=0, column=2, padx=8, pady=5, sticky="w"
         )
         self.code_entry = ttk.Entry(form, width=20)
-        self.code_entry.grid(row=0, column=3, padx=10)
+        self.code_entry.grid(row=0, column=3, padx=8, sticky="ew")
 
         ttk.Label(form, text="Day:").grid(
-            row=1, column=0, padx=10, pady=10, sticky="w"
+            row=1, column=0, padx=8, pady=5, sticky="w"
         )
 
         self.day_entry = ttk.Combobox(
@@ -68,20 +71,20 @@ class TimetableGUI:
             state="readonly",
             width=27
         )
-        self.day_entry.grid(row=1, column=1, padx=10)
+        self.day_entry.grid(row=1, column=1, padx=8, sticky="ew")
         self.day_entry.set("Monday")
 
         ttk.Label(form, text="Start Time:").grid(
-            row=2, column=0, padx=10, pady=10, sticky="w"
+            row=2, column=0, padx=8, pady=5, sticky="w"
         )
         self.start_entry = ttk.Entry(form, width=30)
-        self.start_entry.grid(row=2, column=1, padx=10)
+        self.start_entry.grid(row=2, column=1, padx=8, sticky="ew")
 
         ttk.Label(form, text="End Time:").grid(
-            row=2, column=2, padx=10, pady=10, sticky="w"
+            row=2, column=2, padx=8, pady=5, sticky="w"
         )
         self.end_entry = ttk.Entry(form, width=20)
-        self.end_entry.grid(row=2, column=3, padx=10)
+        self.end_entry.grid(row=2, column=3, padx=8, sticky="ew")
 
         self.add_button = ttk.Button(
             form,
@@ -89,16 +92,16 @@ class TimetableGUI:
             command=self.add_course
         )
         self.add_button.grid(
-            row=3, column=0, columnspan=4, pady=15
+            row=3, column=0, columnspan=4, pady=(8, 2)
         )
 
         table_frame = ttk.LabelFrame(
             self.root,
             text="Weekly Course Timetable",
-            padding=15
+            padding=10
         )
         table_frame.pack(
-            fill="both", expand=True, padx=30, pady=15
+            fill="both", expand=True, padx=20, pady=(5, 12)
         )
 
         filter_frame = ttk.Frame(table_frame)
@@ -133,6 +136,11 @@ class TimetableGUI:
             text="Clear Filters",
             command=self.clear_filters
         ).pack(side="left", padx=5)
+
+        self.garden_button = ttk.Button(
+            filter_frame, text="Garden View", command=self.open_garden
+        )
+        self.garden_button.pack(side="right", padx=5)
 
         columns = ("day", "code", "name", "start", "end")
 
@@ -191,10 +199,28 @@ class TimetableGUI:
             command=self.show_free_time
         ).pack(side="left", padx=5)
 
+        scrollbar = ttk.Scrollbar(
+            table_frame, orient="vertical", command=self.course_table.yview
+        )
+        scrollbar.pack(side="right", fill="y")
+        self.course_table.configure(yscrollcommand=scrollbar.set)
         self.course_table.pack(fill="both", expand=True)
 
         self.filter_day.trace_add("write", self.on_filter_change)
         self.search_query.trace_add("write", self.on_filter_change)
+
+    def open_garden(self):
+        """Use the same planner and preserve table filters on return."""
+        def return_to_table():
+            self.root.deiconify()
+            self.refresh_timetable()
+            self.garden_button.focus_set()
+
+        garden = GardenView(self.root, self.planner, on_close=return_to_table)
+        if self.filter_day.get() in DAYS:
+            garden.change_day(self.filter_day.get())
+        self.root.withdraw()
+        return garden
 
     def add_course(self):
         name = self.name_entry.get()
