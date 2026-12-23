@@ -120,23 +120,10 @@ The 3D prototype also demonstrates shared availability using a fictional local p
 
 The 3D application uses its own course records. Keep its saves separate from classic and Bloom exports.
 
-## Testing and release work
 
-To run all 63 tests, install the 3D dependencies as described above. From the **repository root**, use the virtual environment created in `garden-timetable-3d/`.
 
-| System | Full test suite |
-| --- | --- |
-| Windows PowerShell | `.\garden-timetable-3d\.venv\Scripts\python.exe -m pytest -q` |
-| macOS Terminal | `./garden-timetable-3d/.venv/bin/python -m pytest -q` |
 
-The full suite covers 11 classic planner and Bloom tests and 52 tests for Garden Timetable 3D. The view-switch test needs a graphical desktop and skips when Tk cannot open a window. The automated suite covers invalid input, weekly ordering, adjacent and overlapping classes, edits and deletion, combined filters, free-time boundaries, JSON round trips, rejected imports and failed writes. It uses temporary files and synthetic courses.
 
-For a manual check, add a Monday class from 09:00 to 10:00, try an overlapping class, then add a class starting at 10:00. Save, delete one row and reload. Both accepted classes should reappear in order.
 
-- **Stage 7 — Testing and integration.** Review the changes together, verify the graphical interface on target systems, and check the controls at small window sizes. Windows checks passed with the garden, save and load controls visible at 800 × 500.
-- **Stage 8 — Final release.** Confirm the submission scope, verify a clean checkout and prepare the final report and demonstration.
-- **Future options.** Automatic alternative schedules are not implemented. Bringing the 3D view into the classic application would require explicit conversion of day, time and course fields and a decision on how to handle overlapping courses.
 
-## AI assistance
 
-Sıla Ezgi Çelebi used ChatGPT and Codex for brainstorming, prototyping, code generation, debugging, design iteration, test preparation and documentation. This included exploring the garden interaction, connecting the existing Bloom prototype to the planner and investigating save/load behavior. During submission preparation, Codex reproduced the missing save/load methods on the development branch, checked the local implementation and prepared the regression tests. This disclosure covers the work reported by Sıla Ezgi Çelebi.
