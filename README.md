@@ -4,6 +4,11 @@ A Python desktop application for the *Programming with Python* course. Students 
 
 **Development status** — Stages 1–6 cover the classic planner and interface work. Testing and integration (stage 7) are in progress. The final release (stage 8) is pending. Bloom is available through **Garden View** in the classic planner.
 
+| Open | Starting point | Saved data |
+| --- | --- | --- |
+| Classic planner and Bloom | From the repository root, run `python gui.py` and choose **Garden View**. | One shared schedule. Save and load a JSON file from the table. |
+| [Garden Timetable 3D](garden-timetable-3d/README.md) | Open `garden-timetable-3d/`, install its requirements and run its own `main.py`. | Separate versioned JSON file for courses and settings, plus a local SQLite invitation record. |
+
 ## Run the classic planner
 
 Use a desktop installation of Python with Tk support. The classic application uses only the standard library and needs no external images, fonts, database server or pip packages. Development checks used Windows, Python 3.13 and Tk 8.6.
@@ -57,6 +62,25 @@ For example, with classes from 09:00 to 10:00 and 11:30 to 12:00, a search from 
 
 Save before closing the application. There is no autosave. Keep personal exports outside the repository or in the ignored `local-data/` directory. Use fictional examples for demonstrations and tests.
 
+## Explore Garden Timetable 3D
+
+Use Python 3.13 with an OpenGL-capable desktop. From the repository root on Windows, run these commands in PowerShell.
+
+```powershell
+cd garden-timetable-3d
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe main.py --monday
+```
+
+Normal startup uses today's entrance. Use `--week` to open the weekly view. Walk with W/S, the arrow keys or the mouse wheel. Drag with the right mouse button to look around. Click a flower to open its course. Select **Picnic** to try the local two-role demo or **Settings** to adjust motion, text, graphics, sound and the companion animal.
+
+| Night walk | Weekly schedule |
+| --- | --- |
+| ![Monday path with course flowers](garden-timetable-3d/docs/previews/monday.png) | ![Seven-day timetable with course blocks](garden-timetable-3d/docs/previews/weekly-compact.png) |
+
+See the [3D setup and controls for Windows and macOS](garden-timetable-3d/README.md), [design and contribution notes](garden-timetable-3d/docs/KATKI.md) and [test report](garden-timetable-3d/docs/test_report.md). The detailed 3D guides are in Turkish. Run `python -m pytest -q` from the 3D directory with its virtual environment active.
+
 ## Architecture
 
 The desktop form passes validated `Course` objects to a `TimetablePlanner`. The planner owns the in-memory list. The weekly table, Bloom and the free-time calculation read from that list.
@@ -71,6 +95,7 @@ The desktop form passes validated `Course` objects to a `TimetablePlanner`. The 
 | `garden.py` | Draw Bloom with Tkinter, position course flowers and connect garden interactions to the planner. |
 | `tests/test_bloom.py` | Check spacing, colors, switching views, adding a course and saving it through the table. |
 | `main.py` | Demonstrate the scheduling rules in a terminal. |
+| `garden-timetable-3d/` | Run the separate Ursina/Panda3D application with its own core, UI, assets and tests. |
 | `tests/test_planner.py` | Exercise the model, planner, filtering, free time and file operations with `unittest`. |
 
 ## Contributions
@@ -89,7 +114,7 @@ Sıla Ezgi Çelebi developed the Garden Timetable concept and directed its produ
 | Application | Demonstrated behavior | Integration status |
 | --- | --- | --- |
 | Bloom · Tkinter | The garden and classic table share a planner. A course added in the garden appears in the table on return. | Integrated into `gui.py`. Both views use the same `TimetablePlanner` instance. |
-| Garden Timetable · Ursina and Panda3D | A continuous seven-day path maps class duration to flower-bed length and breaks to walking distance. Selecting flowers opens course details. A weekly view links back to day entrances. | Separate prototype maintained outside this checkout. Its JSON format differs from the classic planner's format. |
+| Garden Timetable · Ursina and Panda3D | A continuous seven-day path maps class duration to flower-bed length and breaks to walking distance. Selecting flowers opens course details. A weekly view links back to day entrances. | Standalone application in [garden-timetable-3d/](garden-timetable-3d/). Its JSON format differs from the classic planner's format. |
 
 The 3D prototype also demonstrates shared availability using a fictional local profile. Sending an invitation records one person's consent. The other role must accept before a picnic appears. SQLite stores the invitation locally. There are no network accounts or cross-device invitations.
 
