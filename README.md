@@ -13,10 +13,10 @@ A Python desktop application for the *Programming with Python* course. Students 
 
 Use a desktop installation of Python with Tk support. The classic application uses only the standard library and needs no external images, fonts, database server or pip packages. Development checks used Windows, Python 3.13 and Tk 8.6.
 
-With access to the private repository, clone the development branch once. If you already have a checkout, open its root directory instead.
+Clone the private repository using an account with access. If you already have a checkout, open the project root on the latest `main` branch.
 
 ```sh
-git clone --branch ezgi-development https://github.com/sevgicontu/python_final_project.git
+git clone --branch main https://github.com/sevgicontu/python_final_project.git
 cd python_final_project
 ```
 
@@ -26,7 +26,7 @@ cd python_final_project
 | Check Tk support | `python -m tkinter` | `python3 -m tkinter` |
 | Open the desktop application | `python gui.py` | `python3 gui.py` |
 | Run the console demonstration | `python main.py` | `python3 main.py` |
-| Run automated checks | `python -m unittest discover -s tests -v` | `python3 -m unittest discover -s tests -v` |
+| Test the classic planner and Bloom | `python -m unittest discover -s tests -v` | `python3 -m unittest discover -s tests -v` |
 
 Close the Tk test window before launching the planner. If it fails to open, use a Python installation that includes Tcl/Tk. The console demonstration prints examples of valid courses, invalid inputs and conflicts. It does not open the desktop application.
 
@@ -92,7 +92,7 @@ The desktop form passes validated `Course` objects to a `TimetablePlanner`. The 
 | `analytics.py` | Filter courses and calculate gaps within a daily time window. |
 | `persistence.py` | Read and write JSON using `json`, `pathlib`, `tempfile` and `os.replace`. |
 | `gui.py` | Provide the Tkinter/ttk form, weekly table, dialogs and file controls. |
-| `garden.py` | Draw Bloom with Tkinter, position course flowers and connect garden interactions to the planner. |
+| `bloom.py` | Draw Bloom with Tkinter, position course flowers and connect garden interactions to the planner. |
 | `tests/test_bloom.py` | Check spacing, colors, switching views, adding a course and saving it through the table. |
 | `main.py` | Demonstrate the scheduling rules in a terminal. |
 | `garden-timetable-3d/` | Run the separate Ursina/Panda3D application with its own core, UI, assets and tests. |
@@ -122,7 +122,14 @@ The 3D application uses its own course records. Keep its saves separate from cla
 
 ## Testing and release work
 
-Run the classic and Bloom tests from the repository root. The view-switch test needs a graphical desktop and skips when Tk cannot open a window. The automated suite covers invalid input, weekly ordering, adjacent and overlapping classes, edits and deletion, combined filters, free-time boundaries, JSON round trips, rejected imports and failed writes. It uses temporary files and synthetic courses.
+To run all 63 tests, install the 3D dependencies as described above. From the **repository root**, use the virtual environment created in `garden-timetable-3d/`.
+
+| System | Full test suite |
+| --- | --- |
+| Windows PowerShell | `.\garden-timetable-3d\.venv\Scripts\python.exe -m pytest -q` |
+| macOS Terminal | `./garden-timetable-3d/.venv/bin/python -m pytest -q` |
+
+The full suite covers 11 classic planner and Bloom tests and 52 tests for Garden Timetable 3D. The view-switch test needs a graphical desktop and skips when Tk cannot open a window. The automated suite covers invalid input, weekly ordering, adjacent and overlapping classes, edits and deletion, combined filters, free-time boundaries, JSON round trips, rejected imports and failed writes. It uses temporary files and synthetic courses.
 
 For a manual check, add a Monday class from 09:00 to 10:00, try an overlapping class, then add a class starting at 10:00. Save, delete one row and reload. Both accepted classes should reappear in order.
 

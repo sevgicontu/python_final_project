@@ -4,7 +4,7 @@ from tkinter import messagebox
 from tkinter import filedialog
 
 from course import Course
-from garden import GardenView
+from bloom import GardenView
 from planner import TimetablePlanner
 from analytics import DAYS, filter_courses, find_free_slots, time_to_minutes
 

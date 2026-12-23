@@ -6,7 +6,7 @@ from tkinter import ttk
 import unittest
 from unittest.mock import patch
 
-from garden import GardenView, course_color, course_positions
+from bloom import GardenView, course_color, course_positions
 from gui import TimetableGUI
 from planner import TimetablePlanner
 
