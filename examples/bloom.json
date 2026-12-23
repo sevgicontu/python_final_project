@@ -1,0 +1,58 @@
+[
+    {
+        "name": "Python Programming",
+        "code": "COME101",
+        "day": "Monday",
+        "start_time": "09:00",
+        "end_time": "10:30"
+    },
+    {
+        "name": "Database Systems",
+        "code": "COME202",
+        "day": "Monday",
+        "start_time": "11:00",
+        "end_time": "12:30"
+    },
+    {
+        "name": "Data Mining",
+        "code": "COME302",
+        "day": "Monday",
+        "start_time": "14:00",
+        "end_time": "16:00"
+    },
+    {
+        "name": "Algorithms",
+        "code": "COME301",
+        "day": "Tuesday",
+        "start_time": "10:00",
+        "end_time": "12:00"
+    },
+    {
+        "name": "Computer Architecture",
+        "code": "COME315",
+        "day": "Tuesday",
+        "start_time": "14:00",
+        "end_time": "15:30"
+    },
+    {
+        "name": "Calculus",
+        "code": "MATH101",
+        "day": "Wednesday",
+        "start_time": "09:00",
+        "end_time": "11:00"
+    },
+    {
+        "name": "Physics",
+        "code": "PHYS102",
+        "day": "Thursday",
+        "start_time": "11:00",
+        "end_time": "12:00"
+    },
+    {
+        "name": "Python Programming",
+        "code": "COME101",
+        "day": "Friday",
+        "start_time": "10:00",
+        "end_time": "11:30"
+    }
+]

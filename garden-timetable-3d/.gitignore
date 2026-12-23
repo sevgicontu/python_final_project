@@ -1,0 +1,19 @@
+.venv/
+__pycache__/
+.pytest_cache/
+data/*.sqlite3*
+.DS_Store
+data/timetable.json
+data/.timetable.json.*
+
+# Local runtime files and editor caches
+*.py[cod]
+*.log
+.venv*/
+.vscode/
+.idea/
+data/*.bak
+data/*.picnic.sqlite3*
+/data/
+/kontrol/
+/kayit_kontrol/

@@ -221,3 +221,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local timetable exports and temporary save files
+/local-data/
+/timetable.json
+/*.tmp
+.env.*
+!.env.example
