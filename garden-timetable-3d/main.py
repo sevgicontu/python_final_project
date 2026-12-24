@@ -191,6 +191,7 @@ def main():
             self.hud.root.enabled = False
 
         def show_garden(self, weekday=None):
+            self.week_view.cancel_drag()
             self.close_course()
             self.week_view.root.enabled = False
             if weekday is not None:
@@ -237,13 +238,26 @@ def main():
                     return True
                 return
             if self.week_view.root.enabled:
-                if key == 'escape':
-                    if self.details.root.enabled:
+
+                if key == 'left mouse down':
+                    self.week_view.begin_drag()
+
+                elif key == 'left mouse up':
+                    self.week_view.finish_drag()
+
+                elif key == 'escape':
+                    if self.week_view.drag_course is not None:
+                        self.week_view.cancel_drag()
+
+                    elif self.details.root.enabled:
                         self.close_course()
+
                     elif self.week_view.agenda:
                         self.week_view.close_agenda()
+
                     else:
                         self.show_garden()
+
                 return
             if key == 'escape':
                 self.close_course()
@@ -274,6 +288,9 @@ def main():
             self.details.adjust()
             if week_open:
                 self.week_view.resize()
+
+                if not modal:
+                    self.week_view.update_drag()
             else:
                 self.walker.update(min(time.dt, .08), allow_input=not (args.preview_dir or args.snapshot_dir or modal))
                 self.sky.position = camera.position

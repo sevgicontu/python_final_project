@@ -3,7 +3,8 @@
 from datetime import date
 
 from panda3d.core import TextNode, TransparencyAttrib
-from ursina import Entity, camera, color, destroy
+from ursina import Entity, camera, color, destroy, mouse
+from core.drag_drop import snap_time, propose_move
 
 from core.time_mapping import format_time
 from core.week_layout import day_blocks, week_bounds
@@ -81,6 +82,12 @@ class WeekView:
         self.day_headers = {}
         self.back = None
         self.agenda = None
+        self.drag_course = None
+        self.drag_origin = None
+        self.drag_target = None
+        self.dragging = False
+        self.drag_preview = None
+        self.drag_note = None
 
     def show(self):
         self.root.enabled = True
@@ -91,6 +98,8 @@ class WeekView:
             self.draw()
 
     def draw(self):
+        self.cancel_drag()
+
         if self.canvas is not None:
             destroy(self.canvas)
         self.canvas = Entity(parent=self.root)
@@ -120,7 +129,19 @@ class WeekView:
         top = .287
         row = .094
         bottom = top-7*row
+        self.grid_left = grid
+        self.grid_right = right
+        self.grid_top = top
+        self.grid_bottom = bottom
+        self.row_height = row
+        self.time_start = start
+        self.time_end = end
+
         rect(p,0,.365,right-left,.001,LINE)
+        self.drag_note = text(
+            p, '', 0, .381, .72, MUTED, align=0
+        )
+
         self.agenda_button = button(p,'Agenda',(left+grid)/2-.017,.326,grid-left-.05,
                                     self.open_agenda,height=.042,tint=FIELD)
         step = 120 if (right-grid)*60/(end-start)<.085 else 60
@@ -203,7 +224,152 @@ class WeekView:
             text(self.canvas,value,left,y-.024,min(room/.195,.75 if big else .65),
                  INK if big else color.rgb32(212,224,217),clock=True).z=-.056
 
+    def begin_drag(self):
+        if self.agenda is not None:
+            return
 
+        for course in self.app.store.courses:
+            if mouse.hovered_entity is self.cards.get(course.id):
+                self.drag_course = course
+                self.drag_origin = (mouse.x, mouse.y)
+                self.dragging = False
+                self.drag_target = None
+                return
+
+    def update_drag(self):
+        if self.drag_course is None:
+            return
+
+        dx = mouse.x - self.drag_origin[0]
+        dy = mouse.y - self.drag_origin[1]
+
+        if not self.dragging:
+            if abs(dx) < .012 and abs(dy) < .012:
+                return
+
+            self.dragging = True
+            self.app.close_course()
+
+        course = self.drag_course
+        self.drag_target = None
+
+        if not (
+            self.grid_left <= mouse.x <= self.grid_right
+            and self.grid_bottom < mouse.y <= self.grid_top
+        ):
+            if self.drag_preview is not None:
+                self.drag_preview.enabled = False
+
+            self.drag_note.text = 'Drop inside the timetable.'
+            return
+
+        day = int(
+            (self.grid_top - mouse.y) / self.row_height
+        )
+
+        time_span = self.time_end - self.time_start
+        grid_width = self.grid_right - self.grid_left
+
+        minute_offset = dx * time_span / grid_width
+
+        new_start = snap_time(course.start + minute_offset)
+        duration = course.end - course.start
+        new_end = new_start + duration
+
+        if new_start < self.time_start or new_end > self.time_end:
+            if self.drag_preview is not None:
+                self.drag_preview.enabled = False
+
+            self.drag_note.text = 'Outside the timetable range.'
+            return
+
+        try:
+            self.drag_target = propose_move(
+                course,
+                day,
+                new_start,
+                self.app.store.courses
+            )
+
+            preview_color = color.rgba32(120, 190, 145, 190)
+
+            self.drag_note.text = (
+                f'{DAYS[day]} | '
+                f'{format_time(new_start)} - '
+                f'{format_time(new_end)}'
+            )
+
+        except ValueError as error:
+            preview_color = color.rgba32(220, 90, 90, 190)
+            self.drag_note.text = str(error)
+
+        x = self.grid_left + (
+            (new_start + duration / 2 - self.time_start)
+            / time_span
+        ) * grid_width
+
+        y = self.grid_top - (day + .5) * self.row_height
+
+        width = duration / time_span * grid_width
+        height = self.row_height * .82
+
+        if self.drag_preview is None:
+            self.drag_preview = rect(
+                self.canvas, x, y,
+                width, height, preview_color
+            )
+
+            self.drag_preview.z = -.08
+
+        self.drag_preview.enabled = True
+        self.drag_preview.x = x
+        self.drag_preview.y = y
+        self.drag_preview.scale = (width, height, 1)
+        self.drag_preview.color = preview_color
+
+    def cancel_drag(self):
+        if self.drag_preview is not None:
+            destroy(self.drag_preview)
+
+        self.drag_preview = None
+        self.drag_course = None
+        self.drag_origin = None
+        self.drag_target = None
+        self.dragging = False
+
+        if self.drag_note is not None:
+            self.drag_note.text = ''
+    def finish_drag(self):
+        if self.drag_course is None:
+            return
+
+        self.update_drag()
+
+        original = self.drag_course
+        target = self.drag_target
+        was_dragging = self.dragging
+        message = self.drag_note.text
+
+        self.cancel_drag()
+
+        if not was_dragging:
+            return
+
+        if target is None:
+            self.drag_note.text = message
+            return
+
+        if target == original:
+            return
+
+        try:
+            self.app.store.save_course(target)
+        except (OSError, ValueError) as error:
+            self.drag_note.text = str(error)
+            return
+
+        self.app.apply_courses(target.weekday)
+        self.drag_note.text = 'Course successfully moved!'        
     def close_agenda(self):
         if self.agenda:
             destroy(self.agenda)
