@@ -10,6 +10,7 @@ from core.time_mapping import format_time
 from core.week_layout import day_blocks, week_bounds
 from ui import botanical_art
 from ui.hud import DAYS, INK, MUTED, button, rect, text
+from ui.analytics_panel import AnalyticsPanel
 
 LINE = color.rgba32(185, 199, 200, 57)
 ACCENT = color.rgb32(217, 200, 236)
@@ -89,6 +90,8 @@ class WeekView:
         self.drag_preview = None
         self.drag_note = None
 
+        self.analytics_panel = AnalyticsPanel(self.app)
+
     def show(self):
         self.root.enabled = True
         self.draw()
@@ -124,6 +127,8 @@ class WeekView:
         self.back = button(p,'Garden',right-.063,.425,.126,self.app.show_garden,tint=ACTION)
         button(p,'Courses',right-.204,.425,.126,self.app.open_editor,tint=FIELD)
         self.social = button(p,'Picnic',right-.345,.425,.126,self.app.open_social,tint=FIELD)
+        button(p,'Analytics',right-.486,.425,.126,self.open_analytics,tint=FIELD)
+
         def x_at(m):
             return grid+(right-grid)*(m-start)/(end-start)
         top = .287
@@ -369,7 +374,14 @@ class WeekView:
             return
 
         self.app.apply_courses(target.weekday)
-        self.drag_note.text = 'Course successfully moved!'        
+        self.drag_note.text = 'Course successfully moved!'   
+
+    def open_analytics(self):
+        self.cancel_drag()
+        self.app.close_course()
+        self.close_agenda()
+        self.analytics_panel.open()
+             
     def close_agenda(self):
         if self.agenda:
             destroy(self.agenda)

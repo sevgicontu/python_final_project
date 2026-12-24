@@ -191,6 +191,7 @@ def main():
             self.hud.root.enabled = False
 
         def show_garden(self, weekday=None):
+            self.week_view.analytics_panel.close()
             self.week_view.cancel_drag()
             self.close_course()
             self.week_view.root.enabled = False
@@ -238,6 +239,11 @@ def main():
                     return True
                 return
             if self.week_view.root.enabled:
+
+                if self.week_view.analytics_panel.root.enabled:
+                    if key == 'escape':
+                        self.week_view.analytics_panel.close()
+                    return
 
                 if key == 'left mouse down':
                     self.week_view.begin_drag()
