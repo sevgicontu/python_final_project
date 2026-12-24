@@ -130,6 +130,4 @@ For a manual check, add a Monday class from 09:00 to 10:00, try an overlapping c
 - **Stage 8 — Final release.** Confirm the submission scope, verify a clean checkout and prepare the final report and demonstration.
 - **Future options.** Automatic alternative schedules are not implemented. Bringing the 3D view into the classic application would require explicit conversion of day, time and course fields and a decision on how to handle overlapping courses.
 
-## AI assistance
 
-Sıla Ezgi Çelebi used ChatGPT and Codex for brainstorming, prototyping, code generation, debugging, design iteration, test preparation and documentation. This included exploring the garden interaction, connecting the existing Bloom prototype to the planner and investigating save/load behavior. During submission preparation, Codex reproduced the missing save/load methods on the development branch, checked the local implementation and prepared the regression tests. This disclosure covers the work reported by Sıla Ezgi Çelebi.
