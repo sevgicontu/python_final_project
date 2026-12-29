@@ -1,26 +1,38 @@
-# Garden Timetable · Gece bahçesi
+# Garden Timetable 3D · Bloom
 
-Haftanın yedi gününü aynı taş yolda yürüyerek keşfedin. Her ders bir çiçek kümesiyle gösterilir. Ders uzadıkça küme uzar, mola uzadıkça iki küme arasındaki yol uzar. Uygulamanın arayüzü özgün sürümdeki gibi İngilizcedir.
+*An entire week, reimagined as a walk through a night garden.*
 
-## Çalıştırma
+Explore all seven days along a continuous stone path. Each course becomes a cluster of flowers: longer classes occupy longer flower beds, while longer breaks create more space between them. The application provides an English-language interface and a conventional weekly timetable alongside its spatial view.
 
-Depo kökünden `cd garden-timetable-3d` ile bu klasöre geçin. Aşağıdaki komutlar bu klasörde çalışır. [Klasik tablo ve Bloom](../README.md) için depo kökündeki `gui.py` kullanılır.
+![The night garden](docs/previews/monday.png)
 
-![Pazartesi günü bahçenin girişi](docs/previews/monday.png)
+[Return to the main project documentation](../README.md)
 
-### Kaynak deposundan kurulum
+## Getting started
 
-Depoyu yazılabilir bir klasöre klonlayın. Terminalde `main.py` ile aynı klasöre geçin. Python 3.13, grafik oturumu ve OpenGL destekli bir ekran sürücüsü gerekir. İlk kurulumda pip paketleri için internet bağlantısı gerekir. Uygulama çalışırken internet kullanmaz.
+### Windows launcher
 
-Windows PowerShell
+If you are using the separately distributed Windows package, run **Baslat.py** inside the **Windows** folder. That distribution loads its Python 3.13 (64-bit) dependencies from the adjacent `lib` directory. Keep these files together. You can also start it from PowerShell:
 
 ```powershell
-python -m venv .venv
+python .\Baslat.py
+```
+
+### Installation from source
+
+Extract the source archive to a writable directory, or open `garden-timetable-3d/` in your repository checkout. Run the following commands from the directory containing this application's `main.py`.
+
+Python 3.13, a graphical desktop session and an OpenGL-capable graphics driver are required. An internet connection is needed to install the packages initially; the application itself runs locally.
+
+**Windows PowerShell**
+
+```powershell
+py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe main.py
 ```
 
-macOS
+**macOS Terminal**
 
 ```sh
 python3.13 -m venv .venv
@@ -29,98 +41,121 @@ python -m pip install -r requirements.txt
 python main.py
 ```
 
-Aşağıdaki komutlarda etkin Python ortamı kullanılır. Windows'ta etkinleştirme yapmadıysanız `python` yerine `.\.venv\Scripts\python.exe` yazın.
+The commands below assume the virtual environment is active. On Windows, use `.\.venv\Scripts\python.exe` instead of `python` if you have not activated it.
 
-| Komut | İşlev |
-|---|---|
-| `python main.py` | Bilgisayarın yerel takvimindeki günün girişinde başlar. |
-| `python main.py --monday` | Aynı kayıtlarla pazartesi girişine gider. |
-| `python main.py --week` | Yatay haftalık programı açar. |
-| `python main.py --quality Low` | Açılışta çizim yoğunluğunu azaltır. |
-| `python main.py --store data/deneme.json` | Ayrı bir kayıt kullanır. Dosya yoksa 10 örnek ders oluşturur. |
+| Command | Behavior |
+| --- | --- |
+| `python main.py` | Start at the entrance corresponding to the computer's current weekday. |
+| `python main.py --monday` | Open Monday using the same saved schedule. |
+| `python main.py --week` | Open the horizontal weekly timetable directly. |
+| `python main.py --quality Low` | Reduce rendering density at startup. |
+| `python main.py --store data/demo.json` | Use an alternate schedule file. If it does not exist, initialize it with ten example courses. |
 
-## Kontroller
+## Navigation and course management
 
-| Girdi | Sonuç |
-|---|---|
-| W / S veya yukarı / aşağı | İleri veya geri yürü |
-| Fare tekerleği | Yolda bir adım ilerle veya geri dön |
-| Sağ tuşla sürükleme | Bakış açısını değiştir |
-| Çiçeklere sol tıklama | Kümeyi aydınlat ve ders ayrıntılarını aç |
-| Sol / sağ ok veya günün yanındaki düğmeler | Önceki veya sonraki günün girişine git |
-| Weekly timetable | Haftanın tamamını görüntüle |
-| Esc | Açık paneli kapat. Program görünümündeysen bahçeye dön. |
+| Control | Action |
+| --- | --- |
+| W / S or Up / Down | Walk forward or backward. |
+| Mouse wheel | Move along the path in either direction. |
+| Right-mouse drag | Change the viewing angle. |
+| Left-click a flower | Highlight its cluster and open course details. |
+| Left / Right arrows or day buttons | Jump to the previous or next day's entrance. |
+| Weekly timetable | View the complete week. |
+| Esc | Close the active panel or return from the timetable to the garden. |
 
-**Weekly garden** ekranında saatler soldan sağa ilerler. Bugünün şeridi mor tonuyla ve TODAY yazısıyla işaretlidir. Güne tıklamak o günün girişine gider. Garden son konuma döner. Bloklar başlangıç ve bitiş dakikalarıyla hizalanır. Çakışmalar alt şeritleri paylaşır. Kısa derslerde yalnızca kod veya renk şeridi görülebilir. Blok ya da **Agenda** listesindeki satır tam bilgiyi açar.
+![Weekly timetable](docs/previews/weekly-compact.png)
 
-**Courses** bölümünde günü seçin. Yeni kayıt için **New course**, düzenlemek için mevcut satırı kullanın. Saat biçimi HH:MM, renk biçimi #RRGGBB. 24:00 yalnızca bitiş olabilir. **Save course** çakışma olduğunda uyarır. **Save anyway** ile ikinci kez onaylarsanız her iki ders de kalır. **Delete** ve **Confirm** silme işlemini tamamlar. Aynı kodu taşıyan dersler aynı renk ve çiçek türünü paylaşır.
+In **Weekly garden**, time progresses from left to right. The current day is highlighted in purple and marked TODAY. Selecting a day opens its garden entrance; **Garden** returns to the previous position. Course blocks align with their start and end minutes. Overlapping courses occupy separate sub-lanes. Short blocks may show only a course code or color strip; selecting a block or an entry in **Agenda** reveals the full details.
 
-## Haftalık yolun mantığı
+In **Courses**, select a weekday and choose **New course**, or select an existing entry to edit it. Use `HH:MM` for times and `#RRGGBB` for colors. `24:00` is valid only as an end time. **Save course** warns about an overlap; a second confirmation through **Save anyway** preserves both courses. **Delete** followed by **Confirm** removes a course. Courses sharing a code use the same color and flower species.
 
-`core/time_mapping.py` özgün günlük dönüşümü, `core/week_path.py` haftalık başlangıç noktalarını hesaplar. Grafik kütüphaneleri bu iki modüle dahil değildir.
+## Spatial model: translating time into distance
+
+`core/time_mapping.py` defines the original daily mapping, while `core/week_path.py` calculates the entrance positions for the seven-day path. Both modules are independent of the graphics libraries.
 
 ```text
-mesafe = günün_girişi + 3,8 + (dakika - ilk_dersin_başlangıcı) × 0,055
+position = day_entry + 3.8 + (minute - first_course_start) × 0.055
 ```
 
-90 dakika 4,95 metreye, 30 dakikalık mola 1,65 metreye karşılık gelir. NumPy yay uzunluğu tablosu kıvrımlı yolun merkezindeki mesafeyi korur. Aynı anda süren derslere önce karşı taraf, gerekirse ek bir şerit verilir. Günün son kümesinden sonraki 6,5 metre piknik açıklığı ve geçişe ayrılır. Ders olmayan günün 15 metrelik kır çiçekli bölümü ve aynı çıkış mesafesi vardır.
+A 90-minute class spans 4.95 scene units; a 30-minute break spans 1.65. A NumPy arc-length lookup table preserves distance along the curved path's centerline. Concurrent courses are assigned to the opposite side first, then to additional lanes when needed. The 6.5 units after the final flower bed accommodate the picnic clearing and transition. An empty day retains a 15-unit wildflower section and the same exit distance.
 
-Yürürken kameranın mesafesi, sıralı girişlerde ikili aramayla gün numarasına çevrilir. Işıklı kemerler ve gün levhaları geçişi belirtir. Gün değişiminde dünya yeniden kurulmaz. Yürüyüş pazar sonunda durur. Gün okları pazar ile pazartesi arasında da atlar.
+During movement, a binary search over sorted day entrances maps camera distance to the current weekday. Illuminated arches and day signs mark the transitions without rebuilding the world. Walking stops at the end of Sunday; the day-navigation buttons can wrap between Sunday and Monday.
 
-## Pikniği deneme
+## Friends and Picnic
 
-**Picnic** tek bilgisayarda iki rolü canlandıran yerel bir demodur. Mira kurmaca bir profildir. Yalnızca örnekte paylaşılmış müsait zaman aralıkları tanımlıdır. Başka birinin özel dersleri okunmaz. Mesaj gönderilmez.
+**Picnic → Friends** introduces username-based friendships and picnic invitations. It is a local prototype running on one computer, not a networked account system. The initial fictional profiles `You` and `Mira` are already friends.
 
-1. **Picnic** ekranında gün oklarıyla ortak bir boşluk bulun. Gösterilen zamanlar, paylaşılan aralıklarda derslerinizle çakışmayan 30 dakikalık dilimlerdir.
-2. Saate tıklayın. Bu işlem daveti oluşturur ve gönderenin onayını kaydeder. Bekleme aşamasında piknik kurulmaz.
-3. **Switch to Mira** ile diğer role geçin. **Accept** ikinci onayı verir. **Decline** daveti kaldırır. Aynı rol kendi davetini kabul edemez.
-4. **Visit the picnic** sizi o günün çıkışındaki örtüye, sepete ve pembe elbiseli tavşana götürür. Haftalık tablonun altındaki buluşma düğmesi de buraya gider.
-5. **Cancel picnic** ile buluşmayı kaldırabilirsiniz. Yeni ders buluşmayla çakışırsa davet iptal edilir.
+1. In **Friends**, enter a username and select **Create profile**. Usernames must contain 3–20 ASCII letters, digits or underscores. They are unique regardless of capitalization.
+2. Create a second profile. Use **Switch profile** to return to the first profile, enter the second username and select **Add friend**.
+3. Switch to the recipient profile and choose **Accept** or **Decline**. A pending outgoing request can be withdrawn with **Cancel**.
+4. Select **Picnic invite** next to an accepted friend, then choose a day and a 30-minute example time slot. The sender's consent is recorded immediately; the picnic is not set up until the recipient accepts.
+5. Switch to the recipient and choose **Accept**. **Visit the picnic** takes you to the blanket and basket in the garden. **Cancel picnic** removes the meeting. A new course that conflicts with the meeting invalidates the invitation.
 
-Aynı anda tek davet saklanır. Program haftalık tekrarlanan bir şablondur. Belirli bir tarihe bağlı bildirim ve gerçek kullanıcı doğrulaması yoktur. **Settings** içinde tavşanı refakatçi olarak seçmek yalnızca yol kenarında bir karakter gösterir. Piknik örtüsü ve sepet için iki onay gerekir.
+![Picnic clearing from the earlier visual milestone](docs/previews/picnic.png)
 
-### Farklı cihazlar için tasarım
+*The existing picnic scene, captured before the Friends extension.*
 
-İleride kimlik doğrulamalı bir Python hizmeti kullanılabilir. Her kişi hangi uygunluk aralıklarını paylaşacağını belirler. Hizmet yalnızca izin verilen kesişimi döndürür. Davet kaydında iki hesap kimliği, kesin UTC başlangıç ve bitişi, sürüm ve her iki onayın zamanları bulunur. Gönderenin onayı oluşturma sırasında yazılır. Diğer onay yalnızca alıcının oturumundan alınır. Sunucu güncel uygunluğu ve davet sürümünü aynı veritabanı işlemi içinde kontrol eder. İki onay oluştuğunda istemciler durumu yeniler. İzin iptali ve zaman çakışması durumunda buluşma geçersizleşir. Bu hizmet bu sürüme dahil değildir.
+Profiles, friendship requests, the active username and the current invitation are persisted in separate JSON files through Python's standard `json` module. Invitations can be sent only to accepted friends. All local profiles use the same example availability, with times overlapping the current timetable excluded. One picnic invitation is stored at a time.
 
-## Kişiselleştirme
+Profile switching is a demonstration control, not secure authentication. There is no cross-device messaging or synchronization of separate personal schedules. Previous SQLite records remain untouched and are not migrated automatically; the new JSON files start with the example profiles.
 
-**Settings** içinde değer düğmesine tıklayarak seçenekler arasında geçin. **Save settings** ile kaydedin. **Cancel** kaydetmeden kapatır.
+### Future networked design
 
-- Graphics quality bitki ve parçacık yoğunluğunu, Night palette ormanı ve sisi değiştirir. Moonlight, Twilight ve Jade derslerin kayıtlı renklerine dokunmaz.
-- Flower brightness çiçek başlarının parlaklığını değiştirir. Night sounds için kapalı veya üç ses düzeyi vardır. Rüzgâr ve gece sesleri Python ile üretilen döngüden gelir.
-- Garden companion kelebek, kedi, tavşan veya None olabilir. Kelebek kamera yakınında gezinir. Kedi ve tavşan her bölümün ilk metrelerinde dinlenir.
-- Reduced motion çiçek ve refakatçi hareketini durdurur. Ateşböceklerinin sayısını, hızını ve hareket mesafesini azaltır. Larger text başlığı, yürüyüş ipuçlarını, program yazılarını ve ders kartını büyütür.
+An authenticated Python service could allow each user to choose which availability intervals to share. It would return only the permitted intersection of those intervals. An invitation record would contain two account identifiers, precise UTC start and end times, a version number and the timestamps of both confirmations. The sender's consent would be recorded at creation; the recipient's consent would be collected only from the recipient's authenticated session.
 
-## Veri ve mimari
+The server would validate the current availability and invitation version within the same database transaction. Clients would refresh once both confirmations were recorded. Revoking permission or introducing a time conflict would invalidate the meeting. This service is a proposed extension and is not included in the present release.
 
-İlk açılışta `core/sample.py` içindeki 10 örnek dersle `data/timetable.json` oluşturulur. Sonraki açılışlar bu yerel kaydı kullanır. Klasik tablo ile Bloom aynı JSON listesini paylaşır. 3B uygulama ise dakika, renk, tür ve gün numarası içeren ayrı bir kayıt biçimi kullanır. İki biçim arasında otomatik aktarım yoktur.
+## Personalization
 
-| Kayıt | Neden seçildi? |
-|---|---|
-| JSON | Mevcut dersler ve ayarlar tek kullanıcılı, küçük ve kolay taşınan bir belgedir. Geçici dosyaya yazılıp tamamlandıktan sonra asıl dosyanın yerini alır. |
-| SQLite | Davet için tek etkin kayıt, işlemsel güncelleme ve farklı iki onaylayan kısıtı kullanılabilir. Python'un standart sqlite3 modülü yeterlidir. |
+![Personalization controls](docs/previews/settings.png)
 
-Sürüm 1 dosyası açıldığında yeni tercihler varsayılan değerlerini alır. İlk ders veya ayar kaydından önce özgün dosya bir defa `timetable.json.v1.bak` olarak korunur. Yeni kayıt sürüm 2 olur. Geri dönmek için uygulamayı kapatın, güncel dosyayı ayrıca saklayın ve yedeğin bir kopyasını `timetable.json` adıyla geri koyun. Davetler ayrı `timetable.json.picnic.sqlite3` dosyasındadır. İki dosyayı birlikte taşıyın. Kendi programınızı ve davetlerinizi içeren dosyaları özel tutun.
+In **Settings**, select a value button to cycle through its options. Choose **Save settings** to apply your preferences or **Cancel** to close without saving.
 
-`main.py` tek Ursina döngüsünü yönetir. Panda3D aynı sahnede toplu üçgen ve nokta geometrilerini çizer. `garden/flowers.py` türlere özgü taç yaprakları, çanlar ve polenleri üretir. `garden/lights.py` ateşböceklerini iki dinamik nokta dizisiyle çizer. `garden/friends.py` karakterlerin 3B yüzeylerini ve aksesuarlarını oluşturur. Portreler aynı modellerin arayüz kamerası altındaki kopyalarıdır. `ui/` panelleri, `core/` grafik katmanından bağımsız hesap ve depolama kodunu içerir.
+- **Graphics quality** adjusts vegetation and particle density. **Night palette** changes the forest and fog; Moonlight, Twilight and Jade preserve saved course colors.
+- **Flower brightness** changes the intensity of flower heads. **Night sounds** offers three volume levels and an off setting. Wind and nocturnal ambience are generated as a Python-produced audio loop.
+- **Garden companion** offers a butterfly, cat, rabbit or None. The butterfly moves near the camera; the cat and rabbit rest near the entrance of each section.
+- **Reduced motion** stops flower and companion animation and reduces the number, speed and movement range of fireflies. **Larger text** increases the size of headings, navigation hints, timetable labels and course details.
 
-Başlıklar için Lora, gövde ve düğmeler için Lato, zamanlar için IBM Plex Mono kullanılır. Google Fonts üzerinden alınan dosyalar ve SIL Open Font License metinleri `assets/fonts/` içindedir. Eksik yazı tiplerinde Ursina'nın dahili fontları devreye girer.
+## Data and architecture
 
-## Doğrulama ve sınırlar
+The standalone 3D application has its own timetable format, independent of the classic planner and integrated 2D Bloom. A missing schedule is initialized with sample courses; an existing schedule is loaded instead. Use fictional schedules for public demonstrations and do not commit personal timetable exports or generated profile records.
+
+| Data | Storage strategy |
+| --- | --- |
+| Courses and settings | A compact, portable, versioned JSON document. A temporary file is written completely before replacing the destination. |
+| Social profiles and active username | `users.json` |
+| Friendship relationships and requests | `friends.json` |
+| Current picnic invitation | `invitations.json` |
+
+The three social files are stored in a `timetable.json.social/` directory beside the selected timetable. Each is replaced atomically after a complete write. The storage design assumes one application session at a time.
+
+When opening a version 1 timetable, new preferences receive their default values. Before the first course or settings write, the original file is preserved once as `timetable.json.v1.bak`; the new record uses version 2. To restore the older version, close the application, retain a copy of the current file, and copy the backup to `timetable.json`. Keep the timetable and its social directory together when moving local data.
+
+| Module | Responsibility |
+| --- | --- |
+| `main.py` | Coordinates the single Ursina render loop, garden state, views and input handling. |
+| `core/` | Graphics-independent calculations, scheduling, storage and social logic. |
+| `core/social_profiles.py` | Username validation, profile switching, friendship requests and acceptance. |
+| `core/picnic.py` | Available slots, invitation lifecycle, persistence and conflict reconciliation. |
+| `garden/flowers.py` | Procedural petals, bells, pollen and species-specific flower geometry. |
+| `garden/lights.py` | Firefly rendering through two dynamic point arrays. |
+| `garden/friends.py` | Three-dimensional companion meshes and accessories. |
+| `ui/` | Timetable, course editor, details, settings and social panels. |
+
+Panda3D renders batched triangle and point geometry in a single scene. Character portraits reuse the same models beneath the interface camera. Typography uses Lora for headings, Lato for body text and controls, and IBM Plex Mono for time labels. The font files and SIL Open Font License notices from Google Fonts are stored in `assets/fonts/`; Ursina's built-in fonts provide a fallback.
+
+## Verification and limitations
+
+From the 3D application directory, with the virtual environment active:
 
 ```sh
 python -m pytest -q
-python main.py --preview-dir kontrol
-python main.py --snapshot-dir kayit_kontrol
+python main.py --preview-dir preview_check
+python main.py --snapshot-dir snapshot_check
 ```
 
-İlk grafik komutu geçici örnek kayıtla seçim, Esc, yürüme, gün geçişi, davet, ders düzenleme, kayıt ve üç pencere boyutunu dener. İkinci komut mevcut programın geçici kopyasıyla açılışı ve haftalık görünümü yakalar. İkisi de gerçek pencere açar ve deneme sonunda kapanır. Ekran görüntüleri kişisel ders bilgisi içerebilir.
+The first graphical command exercises selection, Esc, navigation, day transitions, invitations, course editing, persistence and three window sizes using temporary example data. The second captures startup and the weekly view using a temporary copy of the selected schedule. Both require a real graphical window and close when the check completes. Screenshots can contain personal course details.
 
-Windows 64 bit ve Python 3.13 ile doğrulandı. macOS bu sürümde denenmedi. Yatay pencere önerilir. 740 × 640 altındaki boyutlarda bazı düğmeler sıkışabilir. Açılışta, ders değişikliğinde ve grafik kalitesi değiştiğinde geometri hazırlanırken pencere kısa süre yanıt vermeyebilir. Yoğun programlarda Low seçilebilir. Çok sayıda üst üste binen derste arkadaki kümeleri seçmek zorlaşabilir. Agenda tüm dersleri ayrı satırlarda gösterir. Aynı kayıt dosyasını eş zamanlı iki uygulamada düzenlemeyin.
+The earlier 3D version was verified on 64-bit Windows with Python 3.13; macOS has not been verified. The latest Friends interface still requires graphical acceptance testing on the target computer. For the updated social workflow, verify profile creation, duplicate-name rejection, request acceptance and cancellation, picnic confirmation and persistence after restarting.
 
-## Görseller ve proje kayıtları
-
-Örnek programla çekilmiş [haftalık tablo](docs/previews/weekly-compact.png), [dar pencere](docs/previews/weekly-narrow.png), [ayarlar](docs/previews/settings.png) ve [onaylanmış piknik](docs/previews/picnic.png) görüntülerini inceleyebilirsiniz.
-
-[Tasarım ve katkı kaydı](docs/KATKI.md) · [Test sonuçları](docs/test_report.md)
+A landscape window is recommended. Some controls may become crowded below 740 × 640 pixels. Scene construction can briefly make the window unresponsive at startup, after course changes or when switching graphics quality. Choose Low for dense schedules. Rear flower beds may be harder to select when many courses overlap; **Agenda** lists every course separately. Do not edit the same local data from two running instances simultaneously.
