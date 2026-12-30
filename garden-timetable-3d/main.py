@@ -134,7 +134,7 @@ def main():
             self.update_day()
 
         def sync_visitors(self):
-            self.visitors.configure(self.store.settings.companion,self.week,self.book.invite)
+            self.visitors.configure(self.store.settings.companion,self.week,self.book.visible_invite)
 
         def update_day(self):
             self.part = self.week.section_at(self.walker.distance)
@@ -174,7 +174,7 @@ def main():
             self.social.open()
 
         def go_picnic(self):
-            inv = self.book.invite
+            inv = self.book.visible_invite
             if inv and inv.confirmed:
                 self.show_garden()
                 part = self.week.sections[inv.day]

@@ -133,7 +133,7 @@ class WeekView:
         probe = text(p)
         self.measure_name.setFont(probe.font)
         destroy(probe)
-        inv = self.app.book.invite
+        inv = self.app.book.visible_invite
         for day in range(7):
             y = top-(day+.5)*row
             current = day==today
